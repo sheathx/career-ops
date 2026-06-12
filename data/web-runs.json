@@ -1,0 +1,62 @@
+[
+  {
+    "id": "run-mqal5e60-20h8",
+    "command": "scan",
+    "label": "Scan portals",
+    "args": [],
+    "status": "completed",
+    "startedAt": "2026-06-12T07:08:56.190Z",
+    "finishedAt": "2026-06-12T07:08:56.360Z",
+    "exitCode": 0,
+    "stdout": "Scanning 0 companies; 0 local parser; 0 skipped — no provider matched via providers\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nPortal Scan — 2026-06-12\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nCompanies scanned:     0\nTotal jobs found:      0\nFiltered by title:     0 removed\nFiltered by location:  0 removed\nFiltered by salary:   0 removed\nDuplicates:            0 skipped\nNew offers added:      0\n\n→ Run /career-ops pipeline to evaluate new offers.\n→ Share results and get help: https://discord.gg/8pRpHETxa4\n",
+    "stderr": ""
+  },
+  {
+    "id": "run-mqal4d4d-rejp",
+    "command": "followup",
+    "label": "Follow-up cadence",
+    "args": [],
+    "status": "completed",
+    "startedAt": "2026-06-12T07:08:08.177Z",
+    "finishedAt": "2026-06-12T07:08:08.272Z",
+    "exitCode": 0,
+    "stdout": "\n======================================================================\n  Follow-up Cadence Dashboard — 2026-06-12\n  6 total applications, 3 actionable\n======================================================================\n\n  0 urgent | 0 overdue | 3 waiting | 0 cold\n\n  #    Company         Status      Days  F/U  Next         Urgency   Contact\n  --------------------------------------------------------------------------------\n  1    Stripe          interview   0     0    2026-06-13   waiting   -\n  2    Ramp            applied     0     0    2026-06-19   waiting   -\n  4    Notion          interview   0     0    2026-06-13   waiting   -\n\n",
+    "stderr": ""
+  },
+  {
+    "id": "run-mqal45lb-adbu",
+    "command": "scan",
+    "label": "Scan portals",
+    "args": [],
+    "status": "completed",
+    "startedAt": "2026-06-12T07:07:58.429Z",
+    "finishedAt": "2026-06-12T07:07:58.618Z",
+    "exitCode": 0,
+    "stdout": "Scanning 0 companies; 0 local parser; 0 skipped — no provider matched via providers\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nPortal Scan — 2026-06-12\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nCompanies scanned:     0\nTotal jobs found:      0\nFiltered by title:     0 removed\nFiltered by location:  0 removed\nFiltered by salary:   0 removed\nDuplicates:            0 skipped\nNew offers added:      0\n\n→ Run /career-ops pipeline to evaluate new offers.\n→ Share results and get help: https://discord.gg/8pRpHETxa4\n",
+    "stderr": ""
+  },
+  {
+    "id": "run-mqakmls7-mira",
+    "command": "raheem:outreach:dry",
+    "label": "Preview outreach",
+    "args": [],
+    "status": "completed",
+    "startedAt": "2026-06-12T06:54:19.592Z",
+    "finishedAt": "2026-06-12T06:54:19.770Z",
+    "exitCode": 0,
+    "stdout": "No approved leads ready for outreach.\n",
+    "stderr": ""
+  },
+  {
+    "id": "run-mqakgb73-r4iw",
+    "command": "doctor",
+    "label": "Run doctor",
+    "args": [],
+    "status": "completed",
+    "startedAt": "2026-06-12T06:49:25.938Z",
+    "finishedAt": "2026-06-12T06:49:25.968Z",
+    "exitCode": 0,
+    "stdout": "{\"onboardingNeeded\":false,\"missing\":[],\"warnings\":[]}\n",
+    "stderr": ""
+  }
+]

@@ -3,7 +3,6 @@
 import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
 import { fileURLToPath } from 'url';
-import xlsx from 'xlsx';
 import {
   DATA_DIR,
   LEADS_JSON,
@@ -20,6 +19,13 @@ import {
 } from './shared.mjs';
 
 const HERE = resolve(fileURLToPath(import.meta.url), '..');
+let xlsx = null;
+try {
+  const mod = await import('xlsx');
+  xlsx = mod.default ?? mod;
+} catch {
+  xlsx = null;
+}
 
 function cellValue(row, headers, aliases) {
   for (const alias of aliases) {
@@ -154,8 +160,28 @@ function main() {
   const workbookArg = process.argv.find(arg => arg.startsWith('--workbook='));
   const workbookPath = resolve(workbookArg ? workbookArg.split('=')[1] : WORKBOOK_PATH);
 
-  if (!existsSync(workbookPath)) {
-    throw new Error(`Workbook not found: ${workbookPath}`);
+  if (!xlsx || !existsSync(workbookPath)) {
+    const candidate = loadCandidateContext();
+    const cvText = loadCvText();
+    const generatedAt = new Date().toISOString();
+    writeJson(LEADS_JSON, {
+      generated_at: generatedAt,
+      workbook_path: workbookPath,
+      candidate,
+      cv_preview: cvText.slice(0, 1200),
+      strong_background: STRONG_BACKGROUND,
+      sheets: {},
+      leads: [],
+      templates: [],
+      stats: {
+        sheet_count: 0,
+        lead_count: 0,
+        template_count: 0,
+      },
+      warning: 'xlsx package unavailable or workbook missing; wrote an empty starter dataset.',
+    });
+    console.log(`Initialized empty Raheem leads dataset at ${LEADS_JSON}`);
+    return;
   }
 
   ensureDir(DATA_DIR);
@@ -213,4 +239,3 @@ function main() {
 }
 
 main();
-
