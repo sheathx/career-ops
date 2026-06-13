@@ -24,6 +24,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = __dirname;
 const basePort = Number(process.env.PORT || 3000);
 const host = process.env.HOST || "127.0.0.1";
+const agentCli = (process.env.CAREER_OPS_AGENT_CLI || "kilo").trim().toLowerCase();
 const stateFile = path.join(root, "data", "web-state.json");
 const runsFile = path.join(root, "data", "web-runs.json");
 const applicationsFile = path.join(root, "data", "applications.md");
@@ -69,6 +70,10 @@ function shortId(prefix) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
+function shellQuote(value) {
+  return `'${String(value).replaceAll("'", "'\\''")}'`;
+}
+
 function withIds(items, prefix) {
   return items.map((item) => ({ id: item.id || uid(prefix), ...clone(item) }));
 }
@@ -78,18 +83,56 @@ function normalizeScore(score) {
   return Number.isFinite(value) ? `${value.toFixed(1)}/5` : "0.0/5";
 }
 
-function parseListBlock(text, label) {
+function normalizeHeading(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function isPendingHeading(value) {
+  const heading = normalizeHeading(value);
+  return [
+    "pending",
+    "pendientes",
+    "pendente",
+    "pendentes",
+    "inbox",
+  ].includes(heading);
+}
+
+function isProcessedHeading(value) {
+  const heading = normalizeHeading(value);
+  return [
+    "processed",
+    "procesado",
+    "procesados",
+    "procesada",
+    "procesadas",
+    "completed",
+  ].includes(heading);
+}
+
+function parseListBlock(text, matcher) {
   const lines = String(text || "").split(/\r?\n/);
-  const start = lines.findIndex((line) => line.trim().toLowerCase() === `## ${label}`.toLowerCase());
-  if (start < 0) return [];
   const items = [];
-  for (let index = start + 1; index < lines.length; index += 1) {
-    const line = lines[index].trim();
-    if (line.startsWith("## ")) break;
+  let active = false;
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    const headingMatch = line.match(/^##\s+(.+)$/);
+    if (headingMatch) {
+      active = Boolean(matcher(headingMatch[1]));
+      continue;
+    }
+    if (!active) continue;
     const match = line.match(/^- \[( |x|X|!)\] (.+)$/);
     if (!match) continue;
     items.push({ state: match[1], text: match[2] });
   }
+
   return items;
 }
 
@@ -122,7 +165,7 @@ function safeJsonParse(text, fallback = null) {
 }
 
 function parsePipelineMarkdown(text) {
-  const pending = parseListBlock(text, "Pending").map((item, index) => {
+  const pending = parseListBlock(text, isPendingHeading).map((item, index) => {
     const parsed = parsePipelineEntry(item.text);
     return {
       id: uid("pipe"),
@@ -138,7 +181,7 @@ function parsePipelineMarkdown(text) {
     };
   });
 
-  const processed = parseListBlock(text, "Processed").map((item) => {
+  const processed = parseListBlock(text, isProcessedHeading).map((item) => {
     const parsed = parsePipelineEntry(item.text);
     return {
       id: uid("pipe"),
@@ -615,24 +658,29 @@ async function readWorkspaceFiles() {
 }
 
 const COMMANDS = {
-  scan: { label: "Scan portals", script: "scan.mjs", args: [] },
-  "scan-full": { label: "Scan all ATS", script: "scan-ats-full.mjs", args: [] },
-  pipeline: { label: "Process inbox", script: "pipeline.mjs", args: [] },
-  verify: { label: "Verify tracker", script: "verify-pipeline.mjs", args: [] },
-  merge: { label: "Merge tracker", script: "merge-tracker.mjs", args: [] },
-  dedup: { label: "Dedup tracker", script: "dedup-tracker.mjs", args: [] },
-  normalize: { label: "Normalize tracker", script: "normalize-statuses.mjs", args: [] },
-  followup: { label: "Follow-up cadence", script: "followup-cadence.mjs", args: ["--summary"] },
-  patterns: { label: "Analyze patterns", script: "analyze-patterns.mjs", args: [] },
-  doctor: { label: "Run doctor", script: "doctor.mjs", args: ["--json"] },
-  validatePortals: { label: "Validate portals", script: "validate-portals.mjs", args: [] },
-  "raheem:import": { label: "Import Raheem leads", script: "integrations/raheem_pipeline/import_leads.mjs", args: [] },
-  "raheem:discover": { label: "Discover Raheem leads", script: "integrations/raheem_pipeline/discover_leads.mjs", args: [] },
-  "raheem:evaluate": { label: "Evaluate Raheem leads", script: "integrations/raheem_pipeline/evaluate_leads.mjs", args: [] },
-  "raheem:outreach:dry": { label: "Preview outreach", script: "integrations/raheem_pipeline/composio_outreach.mjs", args: ["--dry-run"] },
-  "raheem:outreach": { label: "Create Gmail drafts", script: "integrations/raheem_pipeline/composio_outreach.mjs", args: [] },
-  "raheem:sync": { label: "Sync outreach status", script: "integrations/raheem_pipeline/sync_status.mjs", args: [] },
-  "raheem:pipeline": { label: "Run Raheem pipeline", script: "integrations/raheem_pipeline/pipeline.mjs", args: [] },
+  scan: { label: "Run scan", script: "scan.mjs", args: [], runner: "node" },
+  "scan-full": { label: "ATS sweep", script: "scan-ats-full.mjs", args: [], runner: "node" },
+  pipeline: {
+    label: "Process inbox",
+    runner: "kilo",
+    instruction:
+      "Process the pending URL inbox in data/pipeline.md according to modes/pipeline.md. Evaluate each pending URL, create or update report files, append tracker entries, and move processed items into the processed section. Use reserve-report-num.mjs for numbering and release numbers after writing reports. Return a concise summary of processed, skipped, and failed URLs.",
+  },
+  verify: { label: "Verify tracker", script: "verify-pipeline.mjs", args: [], runner: "node" },
+  merge: { label: "Merge tracker", script: "merge-tracker.mjs", args: [], runner: "node" },
+  dedup: { label: "Dedup tracker", script: "dedup-tracker.mjs", args: [], runner: "node" },
+  normalize: { label: "Normalize statuses", script: "normalize-statuses.mjs", args: [], runner: "node" },
+  followup: { label: "Follow-up cadence", script: "followup-cadence.mjs", args: ["--summary"], runner: "node" },
+  patterns: { label: "Analyze patterns", script: "analyze-patterns.mjs", args: [], runner: "node" },
+  doctor: { label: "Run doctor", script: "doctor.mjs", args: ["--json"], runner: "node" },
+  validatePortals: { label: "Validate portals", script: "validate-portals.mjs", args: [], runner: "node" },
+  "raheem:import": { label: "Import Raheem leads", script: "integrations/raheem_pipeline/import_leads.mjs", args: [], runner: "node" },
+  "raheem:discover": { label: "Discover Raheem leads", script: "integrations/raheem_pipeline/discover_leads.mjs", args: [], runner: "node" },
+  "raheem:evaluate": { label: "Evaluate Raheem leads", script: "integrations/raheem_pipeline/evaluate_leads.mjs", args: [], runner: "node" },
+  "raheem:outreach:dry": { label: "Preview outreach", script: "integrations/raheem_pipeline/composio_outreach.mjs", args: ["--dry-run"], runner: "node" },
+  "raheem:outreach": { label: "Create Gmail drafts", script: "integrations/raheem_pipeline/composio_outreach.mjs", args: [], runner: "node" },
+  "raheem:sync": { label: "Sync outreach status", script: "integrations/raheem_pipeline/sync_status.mjs", args: [], runner: "node" },
+  "raheem:pipeline": { label: "Run Raheem pipeline", script: "integrations/raheem_pipeline/pipeline.mjs", args: [], runner: "node" },
 };
 
 let cachedState = null;
@@ -663,8 +711,30 @@ async function executeCommand(runId, commandName, extraArgs = []) {
     throw new Error(`Missing run: ${runId}`);
   }
 
-  const args = [command.script, ...command.args, ...extraArgs.filter(Boolean)];
-  const child = spawn(process.execPath, args, {
+  const commandLine = command.script
+    ? `node ${[command.script, ...command.args, ...extraArgs.filter(Boolean)].filter(Boolean).join(" ")}`
+    : "";
+  const prompt = [
+    command.instruction || "Run the task in this repository.",
+    commandLine ? `Execute: ${commandLine}` : "",
+    "Return a concise completion summary and any notable file changes.",
+  ].filter(Boolean).join("\n\n");
+  const args = command.runner === "kilo"
+    ? [
+        "run",
+        "--auto",
+        "--format",
+        "json",
+        "--dir",
+        root,
+        "--title",
+        command.label,
+        prompt,
+      ]
+    : [command.script, ...command.args, ...extraArgs.filter(Boolean)];
+
+  const bin = command.runner === "kilo" ? "kilo" : process.execPath;
+  const child = spawn(bin, args, {
     cwd: root,
     env: process.env,
     stdio: ["ignore", "pipe", "pipe"],
@@ -691,6 +761,7 @@ async function executeCommand(runId, commandName, extraArgs = []) {
       run.exitCode = code;
       run.stdout = stdoutChunks.join("").slice(-12000);
       run.stderr = stderrChunks.join("").slice(-12000);
+      run.executor = command.runner;
       await persistRuns();
       resolve(run);
     });
@@ -708,6 +779,7 @@ async function queueCommand(commandName, extraArgs = []) {
     command: commandName,
     label: command.label,
     args: extraArgs,
+    executor: command.runner,
     status: "queued",
     startedAt: null,
     finishedAt: null,

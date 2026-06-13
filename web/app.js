@@ -478,6 +478,7 @@ function renderCommandRun(run) {
           <div class="chip ${statusClassName}" style="margin-bottom:0.5rem;">${escapeHtml(run.label || run.command)}</div>
           <p class="alert-row__title">${escapeHtml(run.command)}</p>
           <p class="alert-row__desc">${escapeHtml(output)}</p>
+          ${run.executor ? `<p class="muted tiny" style="margin-top:0.35rem;">Executor: ${escapeHtml(run.executor)}</p>` : ""}
         </div>
       </div>
       <div class="muted tiny">${escapeHtml(run.status)}</div>
@@ -575,7 +576,7 @@ function renderDashboard() {
           <div class="glass-panel__header">
             <div>
               <h3 class="panel-title">${icon("terminal", true)} Live Commands</h3>
-              <p class="panel-subtitle">These buttons launch the actual CLI workflow from the web app.</p>
+              <p class="panel-subtitle">Most buttons run direct CLI/API workflows. <code>Process inbox</code> is the Kilo-backed agent step.</p>
             </div>
             <div class="chip-row">
               <span class="chip ${state.workspace?.env?.composioApiKey && state.workspace?.env?.composioGmailAccount ? "is-success" : "is-warning"}">
@@ -585,10 +586,23 @@ function renderDashboard() {
           </div>
           <div class="toolbar" style="margin-bottom:0.85rem;flex-wrap:wrap;">
             <button class="button is-primary" type="button" data-command="scan">${icon("travel_explore", true)} Run scan</button>
-            <button class="button" type="button" data-command="pipeline">${icon("inbox")} Process pipeline</button>
+            <button class="button" type="button" data-command="scan-full">${icon("public")} ATS sweep</button>
+            <button class="button" type="button" data-command="pipeline">${icon("inbox")} Process inbox</button>
             <button class="button" type="button" data-command="verify">${icon("verified")} Verify tracker</button>
+            <button class="button" type="button" data-command="merge">${icon("call_merge")} Merge tracker</button>
+            <button class="button" type="button" data-command="dedup">${icon("content_copy")} Dedup tracker</button>
+            <button class="button" type="button" data-command="normalize">${icon("rule")} Normalize statuses</button>
             <button class="button" type="button" data-command="followup">${icon("schedule")} Follow-up cadence</button>
-            <button class="button" type="button" data-command="raheem:pipeline">${icon("campaign")} Raheem pipeline</button>
+            <button class="button" type="button" data-command="patterns">${icon("insights")} Analyze patterns</button>
+            <button class="button" type="button" data-command="doctor">${icon("medical_services")} Run doctor</button>
+            <button class="button" type="button" data-command="validatePortals">${icon("fact_check")} Validate portals</button>
+            <button class="button" type="button" data-command="raheem:import">${icon("upload_file")} Import leads</button>
+            <button class="button" type="button" data-command="raheem:discover">${icon("search")} Discover leads</button>
+            <button class="button" type="button" data-command="raheem:evaluate">${icon("psychology")} Evaluate leads</button>
+            <button class="button" type="button" data-command="raheem:pipeline">${icon("campaign")} Run Raheem pipeline</button>
+            <button class="button" type="button" data-command="raheem:outreach:dry">${icon("visibility")} Preview outreach</button>
+            <button class="button" type="button" data-command="raheem:outreach">${icon("forward_to_inbox")} Create Gmail drafts</button>
+            <button class="button" type="button" data-command="raheem:sync">${icon("sync_alt")} Sync outreach status</button>
           </div>
           <div class="stack">
             ${(state.runs || []).slice(0, 5).map(renderCommandRun).join("") || `<p class="bottom-note">No command runs yet. Launch a scan or pipeline job to populate this panel.</p>`}
@@ -767,8 +781,8 @@ function renderApplications() {
             <div class="toolbar__group">
               <button class="button is-muted" type="button" data-action="refresh-data">Sync data</button>
               <button class="button is-muted" type="button" data-action="new-application">New application</button>
-              <button class="button is-muted" type="button" data-command="merge">Merge</button>
-              <button class="button is-muted" type="button" data-command="verify">Verify</button>
+              <button class="button is-muted" type="button" data-command="merge">Merge tracker</button>
+              <button class="button is-muted" type="button" data-command="verify">Verify tracker</button>
             </div>
           </div>
           <table class="table">
@@ -950,8 +964,8 @@ function renderOutreach() {
           <div class="toolbar">
             <button class="button is-muted" type="button" data-action="save-draft">Save Draft</button>
             <div class="toolbar__group">
-              <button class="button" type="button" data-command="raheem:outreach:dry">${icon("visibility")} Preview from CLI</button>
-              <button class="button" type="button" data-command="raheem:outreach">${icon("forward_to_inbox")} Create Gmail Draft</button>
+              <button class="button" type="button" data-command="raheem:outreach:dry">${icon("visibility")} Preview outreach</button>
+              <button class="button" type="button" data-command="raheem:outreach">${icon("forward_to_inbox")} Create Gmail drafts</button>
               <button class="button is-primary" type="button" data-action="approve-draft">${icon("check_circle", true)} Mark Approved</button>
             </div>
           </div>
@@ -1576,6 +1590,12 @@ function bindEvents() {
         .then(async (run) => {
           await waitForRun(run.id);
           await refreshWorkspace();
+          if (name === "scan" || name === "scan-full") {
+            setToast(`${run.label || name} finished. Feeding the pipeline...`);
+            await refreshWorkspace();
+            setToast("Scan complete. New leads are now in the inbox.");
+            return;
+          }
           setToast(`${run.label || name} finished.`);
         })
         .catch((error) => {
