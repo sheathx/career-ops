@@ -1,0 +1,116 @@
+{
+  "generated_at": "2026-06-12T06:44:58.284Z",
+  "workbook_path": "/Users/raheem/.codex/worktrees/6739/career-ops/integrations/raheem_pipeline/leads.xlsx",
+  "candidate": {
+    "profile": {
+      "candidate": {
+        "full_name": "Raheem Ops",
+        "email": "raheem.ops@example.com",
+        "timezone": "America/Jamaica",
+        "location": "Remote"
+      },
+      "target_roles": {
+        "primary": [
+          "AI Product Manager",
+          "Senior Workflow Engineer",
+          "Design Systems Lead"
+        ]
+      },
+      "narrative": {
+        "headline": "Career-Ops dashboard user"
+      },
+      "compensation": {
+        "target_range": "$185k - $240k"
+      }
+    },
+    "pipeline": {
+      "candidate": {
+        "name": "Raheem Burgess",
+        "location": "Kingston, Jamaica",
+        "email": "raheemburgess86@gmail.com",
+        "u_s_authorization": "no current U.S. work authorization; seeking J-1 Intern/Trainee pathway",
+        "canada_authorization": "no current Canadian work authorization; seeking employer-supported work permit/LMIA where applicable"
+      },
+      "target_roles": [
+        "IT Support",
+        "Systems Support",
+        "Technical Support",
+        "Product Support",
+        "QA Intern",
+        "Junior Software Developer",
+        "Junior Systems Engineer"
+      ],
+      "thresholds": {
+        "min_fit_score": 4,
+        "min_authorization_score": 3.5
+      },
+      "outreach": {
+        "default_mode": "draft",
+        "batch_size": 10,
+        "require_approval": true
+      },
+      "paths": {
+        "workbook": "integrations/raheem_pipeline/leads.xlsx",
+        "leads_json": "data/raheem/leads.json",
+        "status_tsv": "data/raheem/outreach_status.tsv"
+      },
+      "background": [
+        "Systems Engineer",
+        "CS student",
+        "4+ years IT support/systems experience",
+        "endpoint compliance",
+        "remote-work readiness",
+        "software rollout support",
+        "Azure Virtual Desktop",
+        "VPN validation",
+        "BeyondTrust",
+        "SCCM",
+        "BitLocker",
+        "SentinelOne/S1",
+        "Zscaler",
+        "technical documentation"
+      ]
+    },
+    "candidate": {
+      "name": "Raheem Burgess",
+      "email": "raheemburgess86@gmail.com",
+      "location": "Kingston, Jamaica",
+      "linkedin": "linkedin.com/in/raheemkhalidburgess",
+      "github": "github.com/sheathx",
+      "portfolio_url": "https://sheathx.github.io/",
+      "u_s_authorization": "no current U.S. work authorization; seeking J-1 Intern/Trainee pathway",
+      "canada_authorization": "no current Canadian work authorization; seeking employer-supported work permit/LMIA where applicable"
+    }
+  },
+  "cv_preview": "# CV - Raheem Ops\n\n**Location:** Remote\n**Email:** raheem.ops@example.com\n**LinkedIn:** linkedin.com/in/raheemkhalidburgess\n**Portfolio:** https://sheathx.github.io/\n**GitHub:** github.com/sheathx\n\n## Professional Summary\n\nThis is a bootstrap CV scaffold so the CLI pipeline can run end-to-end. Replace it with your actual experience, projects, and measurable impact.\n\n## Work Experience\n\n### Add your most recent role here\n**Title**\nDates\n\n- Add bullet points with impact, scope, and metrics\n\n## Projects\n\n- Add your strongest public or private project here\n\n## Education\n\n- Add degrees, certifications, or coursework here\n\n## Skills\n\n- Add languages, tools, domains, and systems here\n\n",
+  "strong_background": [
+    "Systems Engineer",
+    "CS student",
+    "4+ years IT support and systems experience",
+    "endpoint compliance",
+    "remote-work readiness",
+    "software rollout support",
+    "Azure Virtual Desktop",
+    "VPN validation",
+    "BeyondTrust",
+    "SCCM",
+    "BitLocker",
+    "SentinelOne/S1",
+    "Zscaler",
+    "technical documentation"
+  ],
+  "sheets": {},
+  "leads": [],
+  "templates": [],
+  "stats": {
+    "sheet_count": 0,
+    "lead_count": 0,
+    "template_count": 0,
+    "discovered_count": 0,
+    "discoverable_count": 0,
+    "evaluated_count": 0,
+    "approved_count": 0,
+    "blocked_count": 0
+  },
+  "warning": "xlsx package unavailable or workbook missing; wrote an empty starter dataset."
+}

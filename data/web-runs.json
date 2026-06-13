@@ -1,0 +1,15 @@
+[
+  {
+    "id": "run-mqb5l2bl-ijiu",
+    "command": "doctor",
+    "label": "Run doctor",
+    "args": [],
+    "executor": "node",
+    "status": "completed",
+    "startedAt": "2026-06-12T16:40:59.657Z",
+    "finishedAt": "2026-06-12T16:40:59.708Z",
+    "exitCode": 0,
+    "stdout": "{\"onboardingNeeded\":false,\"missing\":[],\"warnings\":[]}\n",
+    "stderr": ""
+  }
+]
